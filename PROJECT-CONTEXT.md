@@ -69,6 +69,18 @@ var options = new AuthorizationHeaderProviderOptions()
 - `DATAVERSE_CLIENT_ID`
 - `DATAVERSE_ENTITY_SET`
 - `DATAVERSE_ALT_KEY_ATTR`
+- `DATAVERSE_CLIENT_SECRET` — เก็บเฉพาะใน Azure Key Vault/Managed Identity
+
+### ตัวอย่างค่าที่ผู้ใช้ระบุ
+
+- `DATAVERSE_URL=https://intertechnumberlogythailand.crm5.dynamics.com`
+- `DATAVERSE_TENANT_ID=<azure-ad-tenant-id>`
+- `DATAVERSE_CLIENT_ID=<app-registration-client-id>`
+- `DATAVERSE_CLIENT_SECRET=<from-secret-manager>`
+- `DATAVERSE_ENTITY_SET=crxxx_aipremiumsubscriptions`
+- `DATAVERSE_ALT_KEY_ATTR=crxxx_stripesubscriptionid`
+
+ช่อง secret ยังไม่ได้รับค่าจริงและต้องใช้ชื่อ `dataverse-client-secret` ใน Azure Key Vault แทนการเก็บข้อความลง Git หรือ chat ก่อน deploy ควรยืนยันว่า entity set/alternate key มีอยู่จริงใน Dataverse environment และค่าครบถ้วนแล้วค่อยติดตั้ง application permissions
 
 **ชื่อ secrets สำหรับ Azure Key Vault** (ห้ามใส่ค่าจริงใน Git หรือ chat):
 
