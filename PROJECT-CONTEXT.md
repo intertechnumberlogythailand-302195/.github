@@ -147,6 +147,7 @@ Accept: application/json
 6. **Microsoft/สถานะ external service:** บันทึกลิงก์ `https://stride.microsoft.com/?srcref=officehome` เพื่อตรวจสอบภายหลังว่าเป็นส่วนของบริการ Microsoft ใด, ต้องยืนยันแหล่งที่มาผ่าน Microsoft official domains และไม่เปิดเผย token/session โดยไม่จำเป็น
 7. **Google developer profile:** `https://g.dev/intertechnumberlogythailand` — ผู้ใช้ระบุให้บันทึกเพื่อตรวจภายหลัง; ยังไม่ได้ยืนยันหน้า/เจ้าของบัญชี และลิงก์เพียงอย่างเดียวไม่ยืนยันความเกี่ยวข้องกับโครงการ
 8. **Zoho SalesIQ LiveView:** `https://salesiq.zoho.com/intertechnumberlogythailad/liveview` — บันทึกเพื่อตรวจภายหลัง; ต้องเข้าสู่ระบบ/สิทธิ์ Zoho ที่เหมาะสม และไม่ได้ยืนยันว่าเป็น tenant ของโครงการหรือเป็น URL สำเร็จรูปที่เปิดใช้งานได้
+9. **Zoho One Sites:** `https://one.zoho.com/zohoone/intertechnumberlogythailand/home/cxapp/sites` — ลิงก์หน้าจัดการ Sites ที่ผู้ใช้ส่งมา; ต้องเข้าสู่ระบบและยืนยันองค์กร/สิทธิ์ก่อนใช้งาน ไม่ได้ตรวจหรือเปลี่ยนแปลงการตั้งค่าใด ๆ
 
 ## เอกสารอ้างอิง
 
