@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="บริการออกแบบและพัฒนาระบบ AI Automation และ Stripe Billing Automation ตั้งแต่การวางแผน เชื่อมต่อ ทดสอบ ไปจนถึงติดตามผล">
+  <title>AI Automation และ Stripe Billing Automation</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17211d;
+      --muted: #59665f;
+      --paper: #f7f8f4;
+      --surface: #fff;
+      --line: #dce3db;
+      --green: #176b4a;
+      --green-dark: #0e4c35;
+      --lime: #d8f274;
+      --blue: #eaf2ff;
+      --radius: 1.25rem;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 6rem; }
+    body { margin: 0; background: var(--paper); color: var(--ink); line-height: 1.7; }
+    a { color: var(--green-dark); }
+    a:focus-visible, summary:focus-visible { outline: 3px solid #b2d833; outline-offset: 3px; }
+    .skip-link { position: absolute; top: -5rem; left: 1rem; z-index: 10; padding: .7rem 1rem; background: var(--surface); }
+    .skip-link:focus { top: 1rem; }
+    .wrap { width: min(1120px, calc(100% - 2rem)); margin-inline: auto; }
+    .topbar { position: sticky; top: 0; z-index: 5; border-bottom: 1px solid var(--line); background: rgb(247 248 244 / 95%); backdrop-filter: blur(12px); }
+    .topbar-inner { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 4.5rem; }
+    .brand { color: var(--ink); font-weight: 800; text-decoration: none; letter-spacing: -.03em; }
+    .nav { display: flex; flex-wrap: wrap; gap: .3rem 1rem; justify-content: flex-end; }
+    .nav a { color: var(--muted); font-size: .9rem; font-weight: 650; text-decoration: none; }
+    .nav a:hover { color: var(--green); }
+    .hero { padding: clamp(4rem, 9vw, 8rem) 0 5rem; background: radial-gradient(ellipse at 82% 20%, #e2efc5 0, transparent 35%), var(--paper); }
+    .eyebrow { color: var(--green); font-size: .78rem; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { max-width: 850px; margin-bottom: 1.25rem; font-size: clamp(2.6rem, 7vw, 5.4rem); line-height: 1.04; letter-spacing: -.065em; }
+    h2 { margin-bottom: .75rem; font-size: clamp(1.8rem, 4vw, 3rem); line-height: 1.15; letter-spacing: -.045em; }
+    h3 { margin-bottom: .6rem; font-size: 1.15rem; line-height: 1.35; }
+    .lede { max-width: 700px; color: var(--muted); font-size: clamp(1.05rem, 2vw, 1.25rem); }
+    .actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2rem; }
+    .button { display: inline-flex; align-items: center; justify-content: center; min-height: 2.9rem; padding: .7rem 1.1rem; border: 1px solid var(--green); border-radius: 999px; background: var(--green); color: white; font-weight: 750; text-decoration: none; }
+    .button:hover { background: var(--green-dark); }
+    .button.secondary { background: transparent; color: var(--green-dark); }
+    .button.secondary:hover { background: #e8eee7; }
+    main section { padding: 5rem 0; border-top: 1px solid var(--line); }
+    .section-intro { max-width: 720px; margin-bottom: 2rem; color: var(--muted); }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+    .grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .card { padding: 1.4rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+    .card p:last-child, .card ul:last-child { margin-bottom: 0; }
+    .card ul, .content-list { padding-left: 1.2rem; }
+    .card li, .content-list li { margin: .35rem 0; }
+    .number { display: inline-grid; width: 2rem; height: 2rem; margin-bottom: 1rem; place-items: center; border-radius: 50%; background: var(--lime); color: var(--green-dark); font-size: .9rem; font-weight: 850; }
+    .service-card { display: flex; min-height: 100%; flex-direction: column; }
+    .service-card .text-link { margin-top: auto; padding-top: 1rem; font-weight: 750; }
+    .subsection { padding-top: 2.5rem; scroll-margin-top: 5rem; }
+    .subsection + .subsection { margin-top: 2.5rem; border-top: 1px solid var(--line); }
+    .tint { border: 0; border-radius: var(--radius); background: var(--blue); }
+    .notice { padding: 1rem 1.2rem; border-left: 4px solid var(--green); border-radius: .35rem; background: #edf4e9; color: #33433a; }
+    .steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .8rem; counter-reset: step; }
+    .steps .card { position: relative; padding-top: 3.2rem; }
+    .steps .card::before { position: absolute; top: 1rem; left: 1.4rem; color: var(--green); font-size: .82rem; font-weight: 850; counter-increment: step; content: "ขั้นตอน " counter(step); }
+    .faq { border-top: 1px solid var(--line); }
+    details { padding: 1rem 0; border-bottom: 1px solid var(--line); }
+    summary { cursor: pointer; font-weight: 750; }
+    details p { margin: .75rem 0 0; color: var(--muted); }
+    .glossary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+    .term { padding: 1rem 1.1rem; border-radius: .8rem; background: var(--surface); }
+    .term dt { margin-bottom: .25rem; font-weight: 800; }
+    .term dd { margin: 0; color: var(--muted); }
+    .contact { padding: clamp(2rem, 5vw, 4rem); border-radius: calc(var(--radius) * 1.4); background: var(--green-dark); color: white; }
+    .contact .eyebrow, .contact .lede { color: #d5e8dc; }
+    .contact .button { border-color: var(--lime); background: var(--lime); color: var(--green-dark); }
+    footer { padding: 2rem 0; color: var(--muted); font-size: .9rem; }
+    @media (max-width: 760px) {
+      .topbar { position: static; }
+      .topbar-inner { align-items: flex-start; flex-direction: column; padding: .9rem 0; }
+      .nav { justify-content: flex-start; }
+      .grid, .grid.three, .steps, .glossary { grid-template-columns: 1fr; }
+      main section { padding: 3.5rem 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">ข้ามไปยังเนื้อหาหลัก</a>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="#home">Automation Studio</a>
+      <nav class="nav" aria-label="เมนูหลัก">
+        <a href="#overview">ภาพรวมบริการ</a>
+        <a href="#ai-automation">AI Automation</a>
+        <a href="#stripe-billing">Stripe Billing</a>
+        <a href="#project-steps">เริ่มโครงการ</a>
+        <a href="#contact">ติดต่อ</a>
+        <a href="#glossary">คำศัพท์</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="home">
+      <div class="wrap">
+        <p class="eyebrow">ระบบอัตโนมัติที่ออกแบบตามงานจริง</p>
+        <h1>ลดงานซ้ำ<br>เพิ่มเวลาให้ทีม</h1>
+        <p class="lede">วางแผนและพัฒนาระบบ AI Automation และ Stripe Billing Automation ให้ทำงานร่วมกับกระบวนการและเครื่องมือที่ธุรกิจใช้อยู่ พร้อมแนวทางควบคุม ตรวจสอบ และวัดผล</p>
+        <div class="actions">
+          <a class="button" href="#contact">ปรึกษาโครงการ</a>
+          <a class="button secondary" href="#overview">ดูภาพรวมบริการ</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="overview">
+      <div class="wrap">
+        <p class="eyebrow">ภาพรวมบริการ</p>
+        <h2>เลือกงานที่ควรทำให้เป็นอัตโนมัติ</h2>
+        <p class="section-intro">เริ่มจากปัญหาและผลลัพธ์ที่ต้องการ ไม่ใช่เริ่มจากเครื่องมือ เราช่วยสำรวจกระบวนการ กำหนดขอบเขต และวางแผนการเชื่อมต่อให้เหมาะกับข้อจำกัดของข้อมูลและทีม</p>
+        <div class="grid">
+          <article class="card service-card">
+            <span class="number" aria-hidden="true">01</span>
+            <h3>AI Automation</h3>
+            <p>เชื่อม AI เข้ากับขั้นตอนงาน เช่น จัดหมวดหมู่คำขอ สรุปเอกสาร หรือเตรียมข้อมูลให้ทีมตรวจสอบ โดยกำหนดจุดอนุมัติสำหรับงานที่ต้องใช้วิจารณญาณ</p>
+            <a class="text-link" href="#ai-automation">ดูรายละเอียด AI Automation →</a>
+          </article>
+          <article class="card service-card">
+            <span class="number" aria-hidden="true">02</span>
+            <h3>Stripe Billing Automation</h3>
+            <p>เชื่อมเหตุการณ์ด้านการชำระเงินและสมาชิกเข้ากับระบบภายใน เพื่ออัปเดตสถานะ แจ้งเตือน และลดการทำงานซ้ำ โดยตรวจสอบผลลัพธ์ก่อนใช้งานจริง</p>
+            <a class="text-link" href="#stripe-billing">ดูรายละเอียด Stripe Billing →</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="ai-automation">
+      <div class="wrap">
+        <p class="eyebrow">บริการที่ 1</p>
+        <h2>AI Automation</h2>
+        <p class="section-intro">นำ AI มาใช้ในขั้นตอนที่มีข้อมูลและเกณฑ์ตรวจสอบชัดเจน พร้อมออกแบบให้คนรับช่วงต่อได้เมื่อระบบไม่มั่นใจหรือพบกรณียกเว้น</p>
+
+        <article class="subsection" id="ai-about">
+          <h3>บริการนี้คืออะไร</h3>
+          <p>การเชื่อมโมเดล AI เข้ากับ workflow และระบบที่เกี่ยวข้อง เพื่อช่วยอ่าน จัดประเภท สรุป หรือร่างผลลัพธ์จากข้อมูล แล้วส่งต่อให้ระบบหรือบุคลากรดำเนินการตามกติกาที่กำหนด ระบบอัตโนมัติไม่ควรตัดสินใจแทนคนในงานที่มีความเสี่ยงสูงโดยไม่มีการกำกับดูแล</p>
+        </article>
+
+        <article class="subsection" id="ai-fit">
+          <h3>เหมาะกับงานแบบไหน</h3>
+          <div class="grid three">
+            <div class="card"><h3>งานซ้ำและมีรูปแบบ</h3><p>จัดหมวดหมู่คำขอ แยกประเภทเอกสาร หรือส่งข้อมูลไปยังคิวงานที่ถูกต้อง</p></div>
+            <div class="card"><h3>งานอ่านและสรุป</h3><p>ดึงประเด็นหรือฟิลด์จากเอกสาร พร้อมแสดงแหล่งข้อมูลให้ผู้ตรวจสอบ</p></div>
+            <div class="card"><h3>งานช่วยเตรียมคำตอบ</h3><p>ร่างคำตอบหรือสรุปข้อมูลจากแหล่งความรู้ที่กำหนด โดยให้ทีมตรวจทานก่อนส่ง</p></div>
+          </div>
+        </article>
+
+        <article class="subsection" id="ai-process">
+          <h3>วิธีทำงานและขั้นตอนโครงการ</h3>
+          <div class="steps">
+            <div class="card"><h3>สำรวจกระบวนการ</h3><p>ระบุผู้ใช้ ระบบต้นทาง-ปลายทาง ปริมาณงาน และกรณียกเว้น</p></div>
+            <div class="card"><h3>กำหนดขอบเขต</h3><p>เลือกงานนำร่อง เกณฑ์ความสำเร็จ และระดับการอนุมัติจากคน</p></div>
+            <div class="card"><h3>สร้างและเชื่อมต่อ</h3><p>พัฒนา workflow พร้อมบันทึกสถานะ ข้อผิดพลาด และผลลัพธ์ที่ตรวจสอบได้</p></div>
+            <div class="card"><h3>ทดสอบและปรับปรุง</h3><p>ทดสอบกับกรณีจริงที่ปกปิดข้อมูลเหมาะสม ก่อนทยอยเปิดใช้งาน</p></div>
+          </div>
+        </article>
+
+        <article class="subsection" id="ai-requirements">
+          <h3>ระบบและข้อมูลที่ต้องเตรียม</h3>
+          <ul class="content-list">
+            <li>ตัวอย่างข้อมูลที่ได้รับอนุญาตให้ใช้ พร้อมตัวอย่างกรณีปกติและกรณียกเว้น</li>
+            <li>ระบบต้นทางและปลายทาง รวมถึง API หรือช่องทางเชื่อมต่อที่องค์กรอนุมัติ</li>
+            <li>เจ้าของกระบวนการ ผู้อนุมัติ และผู้รับแจ้งเมื่อเกิดข้อผิดพลาด</li>
+            <li>แนวทางจัดชั้นข้อมูล ระยะเวลาเก็บรักษา และข้อจำกัดด้านที่ตั้งหรือการส่งต่อข้อมูล</li>
+          </ul>
+        </article>
+
+        <article class="subsection" id="ai-security">
+          <h3>ความปลอดภัยและการกำกับดูแล</h3>
+          <div class="notice">ใช้สิทธิ์เท่าที่จำเป็น แยกข้อมูลทดสอบออกจากข้อมูลจริง และไม่ส่งข้อมูลอ่อนไหวไปยังบริการ AI จนกว่าจะผ่านการอนุมัติตามนโยบายขององค์กร</div>
+          <ul class="content-list">
+            <li>กำหนดผู้รับผิดชอบและสิทธิ์เข้าถึงข้อมูล รวมถึงการจัดการ secret อย่างปลอดภัย</li>
+            <li>กำหนดขอบเขตการใช้ AI การตรวจสอบโดยมนุษย์ และวิธีจัดการผลลัพธ์ที่ไม่แน่นอน</li>
+            <li>บันทึกเหตุการณ์ที่จำเป็นต่อการตรวจสอบ โดยหลีกเลี่ยงการเก็บข้อมูลเกินจำเป็น</li>
+          </ul>
+        </article>
+
+        <article class="subsection" id="ai-measurement">
+          <h3>การทดสอบและวัดผล</h3>
+          <p>กำหนดชุดตัวอย่างที่สะท้อนงานจริงและเกณฑ์ยอมรับก่อนเริ่มใช้งาน วัดทั้งความถูกต้อง อัตราที่ต้องให้คนตรวจ เวลาในการดำเนินงาน และต้นทุนต่อรายการ จากนั้นติดตามกรณีผิดพลาดและทบทวนผลเป็นระยะ</p>
+        </article>
+
+        <article class="subsection" id="ai-faq">
+          <h3>คำถามที่พบบ่อย</h3>
+          <div class="faq">
+            <details><summary>AI จะทำงานโดยไม่ต้องมีคนตรวจได้หรือไม่?</summary><p>ขึ้นอยู่กับความเสี่ยงและความแม่นยำที่วัดได้ งานที่มีผลกระทบสูงควรมีผู้อนุมัติหรือขั้นตอนส่งต่อเมื่อระบบไม่มั่นใจ</p></details>
+            <details><summary>ต้องเตรียมข้อมูลจำนวนมากหรือไม่?</summary><p>ไม่จำเป็นเสมอไป เริ่มจากตัวอย่างที่ได้รับอนุญาตและครอบคลุมกรณีใช้งาน เพื่อประเมินความเหมาะสมก่อนขยายขอบเขต</p></details>
+            <details><summary>เชื่อมต่อกับระบบเดิมได้หรือไม่?</summary><p>ต้องตรวจสอบ API สิทธิ์การเข้าถึง รูปแบบข้อมูล และข้อกำหนดของระบบก่อนยืนยันแนวทางเชื่อมต่อ</p></details>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="stripe-billing">
+      <div class="wrap">
+        <p class="eyebrow">บริการที่ 2</p>
+        <h2>Stripe Billing Automation</h2>
+        <p class="section-intro">ทำให้การรับรู้เหตุการณ์ด้าน Billing และการส่งต่อข้อมูลไปยังระบบอื่นเป็นระบบมากขึ้น โดยออกแบบให้ตรวจสอบย้อนหลังและรับมือกับการส่งเหตุการณ์ซ้ำได้</p>
+
+        <article class="subsection" id="stripe-about">
+          <h3>บริการนี้คืออะไร</h3>
+          <p>การเชื่อม Stripe Billing กับเครื่องมือภายใน เช่น CRM ระบบบัญชี หรือระบบแจ้งเตือน เพื่อให้ข้อมูลลูกค้า การชำระเงิน และสถานะสมาชิกถูกส่งต่อผ่าน workflow ที่กำหนด ทั้งนี้รายละเอียดขึ้นอยู่กับการตั้งค่าและผลิตภัณฑ์ Stripe ที่ใช้งาน</p>
+        </article>
+
+        <article class="subsection" id="stripe-work">
+          <h3>งาน Billing ที่ทำให้เป็นอัตโนมัติได้</h3>
+          <div class="grid three">
+            <div class="card"><h3>สถานะการชำระเงิน</h3><p>แจ้งทีมที่เกี่ยวข้องเมื่อมีการชำระเงินสำเร็จ ล้มเหลว หรือมีรายการที่ต้องตรวจสอบ</p></div>
+            <div class="card"><h3>วงจรสมาชิก</h3><p>ส่งต่อการเปลี่ยนแปลงสถานะสมาชิกเพื่ออัปเดตสิทธิ์หรือข้อมูลในระบบภายใน</p></div>
+            <div class="card"><h3>การติดตามงาน</h3><p>สร้างงานติดตามหรือรายงานจากเหตุการณ์ที่กำหนด โดยไม่ทำซ้ำเมื่อได้รับเหตุการณ์เดิม</p></div>
+          </div>
+        </article>
+
+        <article class="subsection" id="stripe-setup">
+          <h3>ขั้นตอนการเชื่อมต่อ Stripe</h3>
+          <ol class="content-list">
+            <li>ตรวจสอบบัญชี โหมดทดสอบ/ใช้งานจริง ผลิตภัณฑ์ และระบบปลายทาง</li>
+            <li>เลือกเหตุการณ์ที่จำเป็นและกำหนดการแปลงข้อมูลสำหรับแต่ละระบบ</li>
+            <li>ตั้งค่า endpoint และการตรวจสอบลายเซ็น webhook ตามเอกสาร Stripe</li>
+            <li>ทดสอบเหตุการณ์ การส่งซ้ำ ความล้มเหลว และการกู้คืน ก่อนเปิดใช้งานจริง</li>
+          </ol>
+        </article>
+
+        <article class="subsection" id="stripe-events">
+          <h3>เหตุการณ์และการแจ้งเตือน</h3>
+          <p>เลือกติดตามเฉพาะเหตุการณ์ที่ workflow ต้องใช้ ตัวอย่างเช่น <code>invoice.paid</code>, <code>invoice.payment_failed</code> หรือเหตุการณ์ที่เกี่ยวกับการเปลี่ยนแปลงสมาชิก โดยยืนยันชื่อและความหมายของเหตุการณ์ให้ตรงกับการตั้งค่าบัญชีและเอกสาร Stripe เวอร์ชันปัจจุบัน</p>
+          <p>ระบบควรบันทึก event ID และสถานะการประมวลผล เพื่อป้องกันการดำเนินการซ้ำ และแจ้งผู้ดูแลเมื่อประมวลผลไม่สำเร็จ</p>
+        </article>
+
+        <article class="subsection" id="stripe-security">
+          <h3>ความปลอดภัยและสิทธิ์เข้าถึง</h3>
+          <ul class="content-list">
+            <li>ใช้ API key แยกตามสภาพแวดล้อมและให้สิทธิ์เท่าที่จำเป็น เก็บ secret ในระบบจัดการความลับ</li>
+            <li>ตรวจสอบลายเซ็น webhook และไม่เปิดเผย secret หรือข้อมูลชำระเงินใน log</li>
+            <li>จำกัดผู้ที่เข้าถึง Dashboard และทบทวนสิทธิ์เป็นระยะ</li>
+            <li>ใช้ข้อมูลและโหมดทดสอบก่อนเชื่อมต่อบัญชีใช้งานจริง</li>
+          </ul>
+        </article>
+
+        <article class="subsection" id="stripe-testing">
+          <h3>การทดสอบและแก้ปัญหา</h3>
+          <p>ทดสอบเหตุการณ์ที่คาดหวัง รวมทั้งการส่งซ้ำ การตอบกลับล่าช้า และความผิดพลาดของระบบปลายทาง ตรวจสอบ event ID, เวลา, สถานะการตอบกลับ และบันทึกของทั้งสองระบบ โดยไม่บันทึกข้อมูลลับลง log</p>
+        </article>
+
+        <article class="subsection" id="stripe-faq">
+          <h3>คำถามที่พบบ่อย</h3>
+          <div class="faq">
+            <details><summary>เริ่มเชื่อมต่อโดยไม่กระทบบัญชีจริงได้ไหม?</summary><p>ควรเริ่มทดสอบในสภาพแวดล้อมทดสอบที่เหมาะสม และตรวจสอบการตั้งค่าก่อนนำการเชื่อมต่อไปใช้กับธุรกรรมจริง</p></details>
+            <details><summary>ถ้า Stripe ส่ง webhook ซ้ำจะเกิดอะไรขึ้น?</summary><p>การประมวลผลควรออกแบบให้รองรับเหตุการณ์ซ้ำ โดยตรวจสอบ event ID และทำให้การดำเนินการปลายทางไม่สร้างผลซ้ำ</p></details>
+            <details><summary>ระบบนี้จัดการข้อมูลบัตรหรือไม่?</summary><p>แนวทางที่เหมาะสมคือใช้เครื่องมือของ Stripe และหลีกเลี่ยงการรับหรือจัดเก็บข้อมูลบัตรโดยตรงในระบบอัตโนมัติ</p></details>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="project-steps">
+      <div class="wrap">
+        <p class="eyebrow">เริ่มต้นอย่างเป็นขั้นตอน</p>
+        <h2>ขั้นตอนการเริ่มโครงการ</h2>
+        <p class="section-intro">เริ่มจากขอบเขตเล็กที่วัดผลได้ และขยายเมื่อทีมตรวจสอบผลลัพธ์แล้ว</p>
+        <div class="steps">
+          <div class="card"><h3>พูดคุยเป้าหมาย</h3><p>อธิบายปัญหา ผู้ใช้งาน และผลลัพธ์ที่ต้องการ</p></div>
+          <div class="card"><h3>ประเมินความพร้อม</h3><p>ทบทวนระบบ ข้อมูล สิทธิ์ และข้อจำกัดที่เกี่ยวข้อง</p></div>
+          <div class="card"><h3>กำหนดแผนงาน</h3><p>ตกลงขอบเขต เกณฑ์ทดสอบ ผู้รับผิดชอบ และลำดับการส่งมอบ</p></div>
+          <div class="card"><h3>ทดลองและติดตาม</h3><p>ทดสอบก่อนใช้งานจริง พร้อมช่องทางรายงานปัญหาและวัดผล</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact">
+      <div class="wrap">
+        <div class="contact">
+          <p class="eyebrow">ติดต่อและขอคำปรึกษา</p>
+          <h2>เริ่มจากปัญหาที่อยากแก้</h2>
+          <p class="lede">เตรียมรายละเอียดของ workflow ปัจจุบัน ระบบที่เกี่ยวข้อง และผลลัพธ์ที่ต้องการ เพื่อช่วยประเมินแนวทางเริ่มต้น</p>
+          <p><strong>ก่อนเผยแพร่:</strong> เพิ่มอีเมล แบบฟอร์ม หรือช่องทางติดต่อจริงของทีมในส่วนนี้</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="glossary">
+      <div class="wrap">
+        <p class="eyebrow">คำศัพท์</p>
+        <h2>คำที่ใช้ในเว็บไซต์นี้</h2>
+        <dl class="glossary">
+          <div class="term"><dt>Automation</dt><dd>การใช้ซอฟต์แวร์ทำงานตามกติกาหรือ workflow ที่กำหนด</dd></div>
+          <div class="term"><dt>API</dt><dd>ช่องทางมาตรฐานให้ระบบแลกเปลี่ยนข้อมูลหรือเรียกใช้ความสามารถของกันและกัน</dd></div>
+          <div class="term"><dt>Webhook</dt><dd>การแจ้งเหตุการณ์จากระบบหนึ่งไปยัง endpoint ของอีกระบบผ่านเครือข่าย</dd></div>
+          <div class="term"><dt>Idempotency</dt><dd>คุณสมบัติที่ทำให้การประมวลผลคำขอหรือเหตุการณ์ซ้ำไม่ก่อผลลัพธ์ซ้ำ</dd></div>
+          <div class="term"><dt>Human-in-the-loop</dt><dd>ขั้นตอนที่ให้บุคคลตรวจสอบหรืออนุมัติก่อนระบบดำเนินการต่อ</dd></div>
+          <div class="term"><dt>Secret</dt><dd>ข้อมูลลับสำหรับยืนยันตัวตน เช่น API key หรือ signing secret ซึ่งต้องจำกัดการเข้าถึง</dd></div>
+        </dl>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p>เนื้อหานี้เป็นข้อมูลเบื้องต้น รายละเอียดการเชื่อมต่อและข้อกำหนดควรตรวจสอบกับเอกสารของผู้ให้บริการและนโยบายขององค์กรก่อนใช้งานจริง</p>
+    </div>
+  </footer>
+</body>
+</html>
