@@ -138,6 +138,12 @@ Accept: application/json
 
 - [Azure Functions](https://learn.microsoft.com/azure/azure-functions/)
 
+## ลิงก์การเรียนรู้ที่รอตรวจสอบ
+
+- Microsoft Learn: https://learn.microsoft.com/en-us/training/modules/dragon-nurses-advance-skills/
+- บันทึกเฉพาะ URL ที่ผู้ใช้ส่งมา; ยังไม่ได้ยืนยันชื่อ/เนื้อหาคอร์ส เพราะ DNS lookup ของ Microsoft Learn ล้มเหลวในเซสชันนี้
+- `WORLDBANK://1365800000587.ฅ` ที่แนบมากับข้อความไม่ใช่ URL ของคอร์สหรือ HTTPS MCP endpoint ที่ยืนยันได้ จึงไม่ใช้แทนลิงก์หรือเพิ่มเป็นการเชื่อมต่อ
+
 ## เช็กลิสต์เมื่อกลับมาทำงาน
 
 1. อ่านบันทึกนี้และตรวจสถานะ PR/ไฟล์ปัจจุบันก่อนแก้ไข
