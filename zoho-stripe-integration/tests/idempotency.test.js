@@ -117,3 +117,43 @@ test("does not overwrite a newer order state with an older webhook", async () =>
   assert.equal(upsertCalls, 1);
   assert.equal(latestStatus, "paid");
 });
+
+test("syncs connected-account capability changes from account.updated", async () => {
+  const eventRecords = new Map();
+  const sellers = [];
+  const service = createPaymentStatusService({
+    orders: { findByStripeSubscriptionId: async () => null },
+    sellers: {
+      findByStripeAccountId: async () => null,
+      upsert: async (seller) => sellers.push(seller),
+    },
+    webhookEvents: {
+      findByEventId: async (id) => eventRecords.get(id) ?? null,
+      upsert: async (event) => {
+        eventRecords.set(event.eventId, { status: event.status });
+      },
+    },
+  });
+
+  const result = await service.process({
+    id: "evt_account_update",
+    type: "account.updated",
+    created: 1_797_120_000,
+    data: {
+      object: {
+        id: "acct_test_seller",
+        country: "TH",
+        email: "seller@example.test",
+        charges_enabled: true,
+        payouts_enabled: true,
+        details_submitted: true,
+        metadata: { sellerId: "seller_123" },
+      },
+    },
+  });
+
+  assert.deepEqual(result, { duplicate: false, processed: true });
+  assert.equal(sellers[0].stripeAccountId, "acct_test_seller");
+  assert.equal(sellers[0].chargesEnabled, true);
+  assert.equal(sellers[0].payoutsEnabled, true);
+});

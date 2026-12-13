@@ -5,10 +5,13 @@ import Stripe from "stripe";
 import { pathToFileURL } from "node:url";
 import { createOrdersRepository } from "./repositories/orders.js";
 import { createWebhookEventsRepository } from "./repositories/webhook-events.js";
+import { createSellersRepository } from "./repositories/sellers.js";
+import { createConnectRouter } from "./routes/connect.js";
 import { createCheckoutRouter } from "./routes/checkout.js";
 import { createWebhookRouter } from "./routes/webhooks.js";
 import { createPaymentStatusService } from "./services/payment-status.js";
 import { createStripeCheckoutService } from "./services/stripe-checkout.js";
+import { createStripeConnectService } from "./services/stripe-connect.js";
 import { ZohoCrmClient } from "./services/zoho-crm.js";
 import { getZohoConfig } from "./config/zoho.js";
 
@@ -43,7 +46,7 @@ function createCheckoutProtection({ apiToken, rateLimit }) {
     attempts.set(key, active);
     if (active.count > limit) {
       res.set("Retry-After", String(Math.ceil(windowMs / 1000)));
-      return res.status(429).json({ error: "Too many Checkout requests" });
+      return res.status(429).json({ error: "Too many API requests" });
     }
     return next();
   };
@@ -54,6 +57,7 @@ export function createApp({
   webhookSecret,
   checkoutService,
   paymentStatusService,
+  connectService,
   checkoutApiToken,
   checkoutRateLimit,
 }) {
@@ -75,7 +79,10 @@ export function createApp({
     rateLimit: checkoutRateLimit,
   });
   if (checkoutProtection) {
-    app.use("/api/checkout", checkoutProtection);
+    app.use(["/api/checkout", "/api/connect"], checkoutProtection);
+  }
+  if (connectService) {
+    app.use("/api/connect", createConnectRouter(connectService));
   }
   app.use("/api/checkout", createCheckoutRouter(checkoutService));
 
@@ -116,14 +123,29 @@ export function createConfiguredApp(env = process.env) {
     module: zohoConfig.webhookEventsModule,
     fields: zohoConfig.eventFields,
   });
-  const checkoutService = createStripeCheckoutService({ stripe, orders, env });
-  const paymentStatusService = createPaymentStatusService({ orders, webhookEvents });
+  const sellers = createSellersRepository(zoho, {
+    module: zohoConfig.sellersModule,
+    fields: zohoConfig.sellerFields,
+  });
+  const connectService = createStripeConnectService({ stripe, sellers, env });
+  const checkoutService = createStripeCheckoutService({
+    stripe,
+    orders,
+    connectService,
+    env,
+  });
+  const paymentStatusService = createPaymentStatusService({
+    orders,
+    webhookEvents,
+    sellers,
+  });
 
   return createApp({
     stripe,
     webhookSecret: env.STRIPE_WEBHOOK_SECRET,
     checkoutService,
     paymentStatusService,
+    connectService,
     checkoutApiToken: env.CHECKOUT_API_TOKEN,
   });
 }

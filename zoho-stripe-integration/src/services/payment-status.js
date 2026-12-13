@@ -33,6 +33,8 @@ async function mapEventToOrder(event, orders) {
         stripeCustomerId: getId(object.customer),
         productKey: object.metadata?.productKey,
         mode: object.mode,
+        sellerId: object.metadata?.sellerId,
+        stripeAccountId: object.metadata?.connectedAccountId,
         paymentStatus: object.payment_status ?? "pending",
         amountTotal: object.amount_total ?? undefined,
         currency: object.currency ?? undefined,
@@ -81,7 +83,12 @@ async function mapEventToOrder(event, orders) {
   }
 }
 
-export function createPaymentStatusService({ orders, webhookEvents, clock = () => new Date() }) {
+export function createPaymentStatusService({
+  orders,
+  webhookEvents,
+  sellers,
+  clock = () => new Date(),
+}) {
   return {
     async process(event) {
       const existing = await webhookEvents.findByEventId(event.id);
@@ -99,6 +106,24 @@ export function createPaymentStatusService({ orders, webhookEvents, clock = () =
 
       try {
         const order = await mapEventToOrder(event, orders);
+        let sellerProcessed = false;
+        if (event.type === "account.updated" && sellers) {
+          const account = event.data.object;
+          const existingSeller = await sellers.findByStripeAccountId(account.id);
+          const sellerId = account.metadata?.sellerId ?? existingSeller?.sellerId;
+          if (sellerId) {
+            await sellers.upsert({
+              sellerId,
+              stripeAccountId: account.id,
+              country: account.country,
+              email: account.email,
+              chargesEnabled: account.charges_enabled,
+              payoutsEnabled: account.payouts_enabled,
+              detailsSubmitted: account.details_submitted,
+            });
+            sellerProcessed = true;
+          }
+        }
         if (order) {
           if (!order.orderId) {
             throw new Error(`Stripe event ${event.type} is missing a mapped order`);
@@ -114,11 +139,11 @@ export function createPaymentStatusService({ orders, webhookEvents, clock = () =
         await webhookEvents.upsert({
           eventId: event.id,
           eventType: event.type,
-          status: order ? "processed" : "ignored",
+          status: order || sellerProcessed ? "processed" : "ignored",
           receivedAt,
           processedAt: clock().toISOString(),
         });
-        return { duplicate: false, processed: Boolean(order) };
+        return { duplicate: false, processed: Boolean(order || sellerProcessed) };
       } catch (processingError) {
         try {
           await webhookEvents.upsert({

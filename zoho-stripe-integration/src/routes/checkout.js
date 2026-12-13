@@ -11,6 +11,7 @@ export function createCheckoutRouter(checkoutService) {
     try {
       const session = await checkoutService.createSession({
         productKey: req.body.productKey,
+        sellerId: req.body.sellerId,
         idempotencyKey: req.get("Idempotency-Key"),
       });
       return res.status(201).json(session);

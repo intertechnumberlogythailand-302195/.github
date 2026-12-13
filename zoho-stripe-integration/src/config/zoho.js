@@ -7,6 +7,7 @@ export function getZohoConfig(env = process.env) {
     "ZOHO_REFRESH_TOKEN",
     "ZOHO_ORDERS_MODULE_API_NAME",
     "ZOHO_WEBHOOK_EVENTS_MODULE_API_NAME",
+    "ZOHO_CONNECT_SELLERS_MODULE_API_NAME",
   ];
   const missing = required.filter((key) => !env[key]);
   if (missing.length) {
@@ -21,6 +22,7 @@ export function getZohoConfig(env = process.env) {
     refreshToken: env.ZOHO_REFRESH_TOKEN,
     ordersModule: env.ZOHO_ORDERS_MODULE_API_NAME,
     webhookEventsModule: env.ZOHO_WEBHOOK_EVENTS_MODULE_API_NAME,
+    sellersModule: env.ZOHO_CONNECT_SELLERS_MODULE_API_NAME,
     orderFields: {
       key: env.ZOHO_ORDER_KEY_FIELD || "External_Order_ID",
       session: env.ZOHO_ORDER_SESSION_FIELD || "Stripe_Checkout_Session_ID",
@@ -28,6 +30,8 @@ export function getZohoConfig(env = process.env) {
       customer: env.ZOHO_ORDER_CUSTOMER_FIELD || "Stripe_Customer_ID",
       product: env.ZOHO_ORDER_PRODUCT_FIELD || "Product_Key",
       mode: env.ZOHO_ORDER_MODE_FIELD || "Checkout_Mode",
+      seller: env.ZOHO_ORDER_SELLER_FIELD || "Seller_ID",
+      connectedAccount: env.ZOHO_ORDER_CONNECTED_ACCOUNT_FIELD || "Stripe_Connected_Account_ID",
       paymentStatus: env.ZOHO_ORDER_PAYMENT_STATUS_FIELD || "Payment_Status",
       subscriptionStatus: env.ZOHO_ORDER_SUBSCRIPTION_STATUS_FIELD || "Subscription_Status",
       amount: env.ZOHO_ORDER_AMOUNT_FIELD || "Amount_Total",
@@ -40,6 +44,15 @@ export function getZohoConfig(env = process.env) {
       status: env.ZOHO_EVENT_STATUS_FIELD || "Processing_Status",
       receivedAt: env.ZOHO_EVENT_RECEIVED_AT_FIELD || "Received_At",
       processedAt: env.ZOHO_EVENT_PROCESSED_AT_FIELD || "Processed_At",
+    },
+    sellerFields: {
+      key: env.ZOHO_SELLER_KEY_FIELD || "External_Seller_ID",
+      account: env.ZOHO_SELLER_STRIPE_ACCOUNT_FIELD || "Stripe_Account_ID",
+      country: env.ZOHO_SELLER_COUNTRY_FIELD || "Country",
+      email: env.ZOHO_SELLER_EMAIL_FIELD || "Email",
+      chargesEnabled: env.ZOHO_SELLER_CHARGES_ENABLED_FIELD || "Charges_Enabled",
+      payoutsEnabled: env.ZOHO_SELLER_PAYOUTS_ENABLED_FIELD || "Payouts_Enabled",
+      detailsSubmitted: env.ZOHO_SELLER_DETAILS_SUBMITTED_FIELD || "Details_Submitted",
     },
   };
 }
