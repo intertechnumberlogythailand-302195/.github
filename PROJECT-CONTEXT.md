@@ -8,31 +8,80 @@
 - `.vscode/mcp.json` — ตั้งค่า Hugging Face MCP แบบ HTTP ที่ `https://huggingface.co/mcp?login`; การเข้าสู่ระบบทำผ่าน flow ของบริการ
 - `CERTIFICATE-REVIEW.md` — สรุปผลตรวจ X.509 certificate ที่ส่งมาและข้อจำกัดในการยืนยันตัวตน
 
-## สถาปัตยกรรมที่คุยกัน
+## สถาปัตยกรรมที่เลือก
 
-### Stripe Connect ไป Dataverse
+สถานะ: **เลือกสถาปัตยกรรมแล้ว แต่ยังไม่ได้นำไปใช้หรือ deploy** (บันทึกการตัดสินใจ: 2026-11-15 22:40:40 UTC)
 
-**แบบที่เสนอ:** Stripe webhook → AWS Lambda/Powertools → ตรวจลายเซ็น → idempotency ด้วย DynamoDB → ประมวลผล `account.updated` และ `person.updated` → Power Automate HTTP trigger → Dataverse (`crxx_stripeconnectedaccount`, `crxx_stripeperson`)
+| ส่วน | บริการที่เลือก |
+|---|---|
+| Frontend | Azure Static Web Apps |
+| Webhook/API | Azure Functions |
+| Queue งานเบื้องหลัง | Azure Queue Storage |
+| สถานะและข้อมูลหลัก | Azure Cosmos DB |
+| Secrets | Azure Key Vault |
+| การเข้าถึง secrets | Managed Identity |
+| Monitoring | Application Insights |
+| Runtime configuration | App Settings / Environment Variables |
 
-**ข้อกำหนดก่อนใช้งานจริง:**
+### Webhook และ payment events
 
-- ตรวจลายเซ็นจาก raw request body ก่อนเชื่อถือ event
-- ใช้คิวที่ทนทานและตอบ `2xx` หลังรับ event ลงคิวสำเร็จ; หลีกเลี่ยงการเริ่ม thread แล้วตอบสำเร็จทันที
-- รองรับ event ซ้ำ/ผิดลำดับ, retry และ dead-letter; ทำ upsert แบบ idempotent ใน Dataverse ด้วย
-- จำกัดข้อมูล KYC ที่ส่งต่อและไม่บันทึก PII หรือ credentials ใน logs/traces
-- ป้องกัน Power Automate HTTP trigger ด้วยการยืนยันตัวตนที่เหมาะสม
+1. Azure Function รับ webhook ผ่าน HTTPS
+2. ตรวจ signature จาก raw request body ก่อนเชื่อถือ event
+3. บันทึก event ID/idempotency status ใน Cosmos DB
+4. ส่งงานเข้า Azure Queue Storage
+5. Worker ประมวลผลและอัปเดต status snapshot ใน Cosmos DB
+6. ส่ง telemetry ไป Application Insights โดย redact ข้อมูลอ่อนไหว
 
-### AI และ MCP
+ต้องตอบ `2xx` หลังรับ event ลงคิวได้อย่างทนทานเท่านั้น; หากตรวจ signature หรือ enqueue ล้มเหลว ให้ตอบข้อผิดพลาดที่ทำให้ผู้ส่ง retry ได้ ห้ามใช้ thread ชั่วคราวแทน durable queue รองรับ event ซ้ำ/ผิดลำดับ, retry และ poison-message handling ด้วย
 
-**แนวทางที่เสนอ:** Agent เรียก MCP Gateway → IAM และ permission policies → connectors ไป Zoho CRM/Dynamics 365 ทุกการอ่านและเขียนต้องผ่าน gateway; ใช้สิทธิ์ขั้นต่ำ, เก็บ secrets ฝั่ง server, บันทึก audit และบังคับ human approval สำหรับการเขียนที่มีผลกระทบ
+Cosmos DB กับ Azure Queue Storage ไม่มี transaction ร่วมกัน จึงต้องออกแบบ recovery สำหรับกรณีบันทึก idempotency สำเร็จแต่ enqueue ไม่สำเร็จ (เช่น สถานะ pending พร้อม reconciliation/outbox worker) เพื่อไม่ให้ event ค้างหรือสูญหาย
 
-แนวทางนี้เป็นข้อเสนอจากการทบทวน ไม่ได้ยืนยันว่าระบบดังกล่าวถูกติดตั้งแล้ว
+### Account compliance sync
+
+รองรับ event `account.updated` สำหรับสถานะ KYC/compliance และ `person.updated` สำหรับการซิงก์ beneficial owner เก็บเฉพาะ operational status, requirements summary, future requirements summary และ business profile fields ที่จำเป็น หลีกเลี่ยง raw identity documents, IP แบบเต็ม และ verification payload ที่ไม่จำเป็น
+
+Cosmos DB เป็น primary data store ตามแบบที่เลือก; Dataverse เป็นระบบเชื่อมต่อที่ตั้งค่าผ่าน `DATAVERSE_*` โดยยังต้องยืนยัน entity set และ alternate key ก่อน implementation
+
+### Agent และ MCP
+
+ใช้ reusable skill/workflow สำหรับเพิ่มความสามารถ agent; เก็บ credentials ใน Azure-managed secret storage และไม่ส่งผ่าน conversation
+
+**แนวทางที่เสนอ:** Agent เรียก MCP Gateway → IAM และ permission policies → connectors ไป Zoho CRM/Dynamics 365 ทุกการอ่านและเขียนต้องผ่าน gateway; ใช้สิทธิ์ขั้นต่ำ, เก็บ secrets ฝั่ง server, บันทึก audit และบังคับ human approval สำหรับการเขียนที่มีผลกระทบ แนวทางนี้ยังไม่ยืนยันว่าติดตั้งแล้ว
+
+## ค่า configuration ที่ระบุไว้
+
+**App Settings / Environment Variables** (ตัวอย่างค่าที่ระบุและชื่อ config; เติมค่าที่ขึ้นกับ environment ตอนตั้งค่า):
+
+- `APP_ENV=production`
+- `DATAVERSE_URL`
+- `DATAVERSE_TENANT_ID`
+- `DATAVERSE_CLIENT_ID`
+- `DATAVERSE_ENTITY_SET`
+- `DATAVERSE_ALT_KEY_ATTR`
+
+**ชื่อ secrets สำหรับ Azure Key Vault** (ห้ามใส่ค่าจริงใน Git หรือ chat):
+
+- `stripe-live-secret-key`
+- `stripe-webhook-secret`
+- `vtai-api-key`
+- `dataverse-client-secret`
+
+## ขอบเขตและสิ่งที่ยังไม่ทำ
+
+- สถาปัตยกรรมข้างต้นพร้อมสำหรับการตั้งค่า local และเตรียม deploy แต่ยังไม่มีการเปลี่ยนแปลง dashboard ภายนอกหรือการ provision/deploy ใน cloud
+- ยังไม่ได้เปิดใช้ live payments และไม่มีการรับหรือจัดเก็บ secrets ในบทสนทนา
+- AWS Lambda/DynamoDB/Power Automate ที่เคยอภิปรายเป็นแนวทางก่อนหน้า ไม่ใช่ stack ที่เลือกในบันทึกฉบับล่าสุด
 
 ## งานที่ยังค้าง
 
 1. **World Bank MCP:** ยังไม่มี HTTPS MCP endpoint ที่ใช้ได้ ข้อความ identifier ที่ส่งมาก่อนหน้าไม่ใช่ endpoint อย่าเพิ่มลง config จนกว่าจะได้ URL และวิธี auth จากผู้ให้บริการ
 2. **วิดีโอ Google Flow:** เปิดลิงก์จากเซสชันนี้ไม่ได้ จึงยังไม่มีข้อมูลจากวิดีโอในเอกสารนี้ เพิ่มเฉพาะเมื่อมี transcript/สรุปหรือ URL ที่เข้าถึงได้
 3. **ใบรับรอง:** รายละเอียดและข้อจำกัดอยู่ใน `CERTIFICATE-REVIEW.md`; ใบรับรองนั้นยังใช้ยืนยันตัวบุคคลหรือ hostname ไม่ได้
+4. **Azure deployment:** ใส่ค่า config จริงผ่าน environment/App Settings และ Key Vault ใน environment ที่ได้รับอนุญาต แล้วทดสอบ webhook แบบไม่ใช้ live payment ก่อน deploy
+
+## เอกสารอ้างอิง
+
+- [Azure Functions](https://learn.microsoft.com/azure/azure-functions/)
 
 ## เช็กลิสต์เมื่อกลับมาทำงาน
 
