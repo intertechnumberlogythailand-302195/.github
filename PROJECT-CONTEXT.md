@@ -5,7 +5,7 @@
 ## ไฟล์ที่มีใน PR
 
 - `index.html` — หน้าเว็บไซต์ภาษาไทย พร้อม Google Analytics 4 tag (`G-5JCTY3NQL1`); ตรวจข้อกำหนดความเป็นส่วนตัวและความยินยอมก่อนใช้งานจริง
-- `.vscode/mcp.json` — ตั้งค่า Hugging Face MCP, VirusTotal MCP และ Agent Guards MCP ด้วย HTTP endpoints; จัดเก็บ API key/credential แยกออกนอก repository
+- `.vscode/mcp.json` — ตั้งค่า Hugging Face, VirusTotal, Agent Guards และ Instatus MCP ด้วย HTTP endpoints; จัดเก็บ API key/credential แยกออกนอก repository
 - `CERTIFICATE-REVIEW.md` — สรุปผลตรวจ X.509 certificate ที่ส่งมาและข้อจำกัดในการยืนยันตัวตน
 
 ## สถาปัตยกรรมที่เลือก
@@ -94,6 +94,20 @@ var options = new AuthorizationHeaderProviderOptions()
 - สถาปัตยกรรมข้างต้นพร้อมสำหรับการตั้งค่า local และเตรียม deploy แต่ยังไม่มีการเปลี่ยนแปลง dashboard ภายนอกหรือการ provision/deploy ใน cloud
 - ยังไม่ได้เปิดใช้ live payments และไม่มีการรับหรือจัดเก็บ secrets ในบทสนทนา
 - AWS Lambda/DynamoDB/Power Automate ที่เคยอภิปรายเป็นแนวทางก่อนหน้า ไม่ใช่ stack ที่เลือกในบันทึกฉบับล่าสุด
+
+## MCP consent และ identity validation
+
+VirusTotal MCP ระบุเงื่อนไข consent ว่าต้องมีข้อยินยอม/terms of service ก่อนใช้งาน (`consent_collection.terms_of_service: required`). ก่อนเปิดใช้งาน ให้ผู้ดูแลตรวจนโยบาย VirusTotal Privacy Policy และบังคับการยินยอมกับผู้ใช้, ห้ามส่งไฟล์/URL/identifier โดยไม่จำเป็น และไม่มีการใส่ API key จริงลง config
+
+ตัวอย่าง read-only validation สำหรับ Dataverse:
+
+```http
+GET https://intertechnumberlogythailand.crm5.dynamics.com/api/data/v9.2/WhoAmI
+Authorization: Bearer <ACCESS_TOKEN>
+Accept: application/json
+```
+
+คำสั่งนี้อ่านข้อมูลอัตลักษณ์ผู้ใช้บริการโดยไม่แก้ไขข้อมูล แต่ `access token` ต้องขอด้วยสิทธิ์ Dataverse ที่จำเป็นและเก็บใน secret manager; ห้าม commit/token ลง chat หรือ Git ทดสอบเฉพาะ environment ที่ได้รับอนุญาตและตรวจผล `UserId`, `BusinessUnitId` และ `OrganizationId` ว่าตรงกับ tenant/environment ที่ต้องการ
 
 ## ทางเลือกเสริม: health aggregation บน GCP
 

@@ -11,6 +11,10 @@
     "agentguards-directory": {
       "type": "http",
       "url": "https://prod.agentguards.co/directory/mcp"
+    },
+    "instatus-mcp": {
+      "type": "http",
+      "url": "https://mcp.instatus.com"
     }
   }
 }
