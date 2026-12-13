@@ -152,6 +152,7 @@ Accept: application/json
 
 - [Azure Functions](https://learn.microsoft.com/azure/azure-functions/)
 - [Zoho CRM Developer Documentation](https://www.zoho.com/crm/developer/docs/)
+- [Zoho Mail Smart Filters (Thai)](https://zoho.com/th/mail/help/smart-filters.html)
 
 ## ลิงก์การเรียนรู้ที่รอตรวจสอบ
 
