@@ -151,6 +151,7 @@ Accept: application/json
 ## เอกสารอ้างอิง
 
 - [Azure Functions](https://learn.microsoft.com/azure/azure-functions/)
+- [Zoho CRM Developer Documentation](https://www.zoho.com/crm/developer/docs/)
 
 ## ลิงก์การเรียนรู้ที่รอตรวจสอบ
 
