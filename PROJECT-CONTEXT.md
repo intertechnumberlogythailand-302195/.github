@@ -82,6 +82,13 @@ var options = new AuthorizationHeaderProviderOptions()
 
 ช่อง secret ยังไม่ได้รับค่าจริงและต้องใช้ชื่อ `dataverse-client-secret` ใน Azure Key Vault แทนการเก็บข้อความลง Git หรือ chat ก่อน deploy ควรยืนยันว่า entity set/alternate key มีอยู่จริงใน Dataverse environment และค่าครบถ้วนแล้วค่อยติดตั้ง application permissions
 
+### Zoho CRM API
+
+- Base URL ที่ระบุ: `https://www.zohoapis.com/crm/v8/`
+- ยังไม่มี operation, module, record ID, field scope หรือ authentication method ที่ยืนยัน
+- ถือว่าเป็นค่ารอการกำหนด ไม่ได้รันคำสั่ง read/write หรือเปิดสิทธิ์ใด ๆ
+- ข้อความ `@WORLDBANK://1365800000587.ฅ` ไม่ถูกบันทึกเป็น endpoint; ให้รอ HTTPS URL/operation ที่ชัดเจนจากผู้ให้บริการ
+
 **ชื่อ secrets สำหรับ Azure Key Vault** (ห้ามใส่ค่าจริงใน Git หรือ chat):
 
 - `stripe-live-secret-key`
