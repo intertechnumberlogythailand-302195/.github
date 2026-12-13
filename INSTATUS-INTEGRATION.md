@@ -26,6 +26,8 @@ The proposed monitoring surface includes Dataverse, Azure Functions, Azure Servi
 
 This document does not establish that every component is currently deployed or monitored.
 
+The project-provided standard describes AGENT365 Unified Health Monitoring for intertechnumberlogythailand, inc., with Instatus as the intended monitoring layer and public status page (Page ID `cmv6uy1h300pp1nny0ppuvau1`; MCP endpoint `https://mcp.instatus.com/mcp`). The intended integrations span Microsoft Dataverse, Azure Functions, GCP Cloud Run, Stripe webhooks and automated system health checks. This is a statement of intended scope, not independent verification that the integrations or public monitors are active.
+
 ## Draft Instatus snapshot
 
 The supplied snapshot states that the page was UP with 15 total monitors, 7 DOWN and no DEGRADED or PAUSED monitors. The status of third-party endpoints must be confirmed by direct, authorized checks.
