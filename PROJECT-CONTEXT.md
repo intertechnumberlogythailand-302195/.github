@@ -4,7 +4,7 @@
 
 ## ไฟล์ที่มีใน PR
 
-- `index.html` — หน้าเว็บไซต์ภาษาไทย พร้อม Google Analytics 4 tag (`G-5JCTY3NQL1`); ตรวจข้อกำหนดความเป็นส่วนตัวและความยินยอมก่อนใช้งานจริง
+- `index.html` — หน้าเว็บไซต์ภาษาไทย พร้อม Google Analytics 4 tag (`G-5JCTY3NQL1`) และ Zoho SalesIQ widget; ตรวจข้อกำหนดความเป็นส่วนตัว/ความยินยอมและแจ้งการใช้ third-party services ก่อนใช้งานจริง
 - `.vscode/mcp.json` — ตั้งค่า Hugging Face, VirusTotal, Agent Guards และ Instatus MCP ด้วย HTTP endpoints; จัดเก็บ API key/credential แยกออกนอก repository
 - `CERTIFICATE-REVIEW.md` — สรุปผลตรวจ X.509 certificate ที่ส่งมาและข้อจำกัดในการยืนยันตัวตน
 - `INSTATUS-INTEGRATION.md` — บันทึก draft/snapshot สำหรับ unified health monitoring, ต้องตรวจ live Instatus และทรัพยากร production อีกครั้งก่อนอ้างว่าดำเนินการแล้ว
