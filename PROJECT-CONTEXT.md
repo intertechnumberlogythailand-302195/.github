@@ -72,6 +72,14 @@ Cosmos DB เป็น primary data store ตามแบบที่เลื�
 - ยังไม่ได้เปิดใช้ live payments และไม่มีการรับหรือจัดเก็บ secrets ในบทสนทนา
 - AWS Lambda/DynamoDB/Power Automate ที่เคยอภิปรายเป็นแนวทางก่อนหน้า ไม่ใช่ stack ที่เลือกในบันทึกฉบับล่าสุด
 
+## ทางเลือกเสริม: health aggregation บน GCP
+
+สถานะ: **แนวคิดเพิ่มเติม ยังไม่ใช่ baseline Azure และยังไม่ deploy**
+
+`Make.com Scenario 8282363` ส่ง unified JSON ด้วย `POST` ไปยัง Cloud Run Health Aggregator เพื่อบันทึกสถานะล่าสุด คำนวณสถานะรวม เขียน structured logs และแจ้งเตือนเมื่อมี critical status ผ่าน Teams, Pub/Sub หรือ dashboard
+
+ก่อนใช้งานจริง ให้บังคับ authentication และตรวจ schema/timestamp ของ payload, ใช้ persistent storage แทน memory ของ Cloud Run, กำหนด freshness rules และ deduplicate alerts, รวมถึง redact secrets/ข้อมูลส่วนบุคคลจาก logs หากใช้ Pub/Sub ให้กำหนด retry และ poison-message handling ด้วย การเพิ่ม GCP เป็นอีก cloud จะเพิ่มภาระด้าน identity, network, monitoring และค่าใช้จ่าย จึงควรแยกจาก Azure baseline เว้นแต่ยืนยันความต้องการใช้งาน
+
 ## งานที่ยังค้าง
 
 1. **World Bank MCP:** ยังไม่มี HTTPS MCP endpoint ที่ใช้ได้ ข้อความ identifier ที่ส่งมาก่อนหน้าไม่ใช่ endpoint อย่าเพิ่มลง config จนกว่าจะได้ URL และวิธี auth จากผู้ให้บริการ
