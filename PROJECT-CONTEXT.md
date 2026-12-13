@@ -123,6 +123,7 @@ Accept: application/json
 2. **วิดีโอ Google Flow:** เปิดลิงก์จากเซสชันนี้ไม่ได้ จึงยังไม่มีข้อมูลจากวิดีโอในเอกสารนี้ เพิ่มเฉพาะเมื่อมี transcript/สรุปหรือ URL ที่เข้าถึงได้
 3. **ใบรับรอง:** รายละเอียดและข้อจำกัดอยู่ใน `CERTIFICATE-REVIEW.md`; ใบรับรองนั้นยังใช้ยืนยันตัวบุคคลหรือ hostname ไม่ได้
 4. **Azure deployment:** ใส่ค่า config จริงผ่าน environment/App Settings และ Key Vault ใน environment ที่ได้รับอนุญาต แล้วทดสอบ webhook แบบไม่ใช้ live payment ก่อน deploy
+5. **Azure MCP Registry:** ใช้ `https://registry.mcp.azure.com/v0/servers` เป็นแหล่งสำรวจรายการ server ไม่ใช่ endpoint MCP ที่จะเพิ่มลง `.vscode/mcp.json` โดยตรง; ตรวจข้อมูล catalog ไม่ได้เนื่องจาก DNS resolution ล้มเหลวในเซสชันนี้ เมื่อเข้าถึงได้จาก network ที่อนุญาตให้ตรวจ server metadata, transport, authentication และ license ก่อนเลือกเพิ่ม
 
 ## เอกสารอ้างอิง
 
