@@ -97,6 +97,18 @@ var options = new AuthorizationHeaderProviderOptions()
 - `vtai-api-key`
 - `dataverse-client-secret`
 
+### Gemini API key handling
+
+แนวทางต่อไปนี้ถอดจากเอกสารที่ผู้ใช้ส่งมา; ให้ตรวจสอบเอกสาร Google AI Studio ฉบับปัจจุบันก่อนใช้ เพราะนโยบาย/วันที่เปลี่ยนผ่านอาจเปลี่ยนได้:
+
+- เอกสารที่ส่งมาระบุว่า API keys ใหม่จาก AI Studio ตั้งแต่ 2026-05-28 เป็น authorization keys ที่ผูกกับ service account และ unrestricted standard keys ถูกปฏิเสธ; standard keys ที่จำกัดสิทธิ์ยังอาจใช้งานได้
+- ใช้ key ผ่าน `GEMINI_API_KEY` หรือ `GOOGLE_API_KEY` เฉพาะฝั่ง server; หากตั้งทั้งคู่ client library จะเลือก `GOOGLE_API_KEY`
+- ห้ามฝังคีย์ในเว็บ/mobile client, source control, prompt, logs หรือเอกสาร และห้ามส่งค่าจริงผ่าน chat
+- สำหรับ production ให้ใช้ secret store ที่เหมาะกับ cloud (Azure Key Vault สำหรับ baseline Azure หรือ Google Secret Manager สำหรับ workload บน GCP), จำกัดสิทธิ์ตามหลัก least privilege และตั้ง billing/usage alerts
+- หากสงสัยว่า key รั่ว: ออก key ใหม่, อัปเดตและทดสอบ deployment, จากนั้น revoke key เดิม และตรวจ usage/billing
+
+ยังไม่มีการสร้างหรือบันทึก Gemini key และยังไม่ได้เพิ่มการเชื่อมต่อ Gemini ในระบบ
+
 ## ขอบเขตและสิ่งที่ยังไม่ทำ
 
 - สถาปัตยกรรมข้างต้นพร้อมสำหรับการตั้งค่า local และเตรียม deploy แต่ยังไม่มีการเปลี่ยนแปลง dashboard ภายนอกหรือการ provision/deploy ใน cloud
