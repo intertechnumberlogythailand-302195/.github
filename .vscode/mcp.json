@@ -7,6 +7,10 @@
     "vt-mcp-server": {
       "type": "http",
       "url": "https://ai.virustotal.com/mcp"
+    },
+    "agentguards-directory": {
+      "type": "http",
+      "url": "https://prod.agentguards.co/directory/mcp"
     }
   }
 }
