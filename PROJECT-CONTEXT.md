@@ -48,6 +48,17 @@ Cosmos DB เป็น primary data store ตามแบบที่เลื�
 
 **แนวทางที่เสนอ:** Agent เรียก MCP Gateway → IAM และ permission policies → connectors ไป Zoho CRM/Dynamics 365 ทุกการอ่านและเขียนต้องผ่าน gateway; ใช้สิทธิ์ขั้นต่ำ, เก็บ secrets ฝั่ง server, บันทึก audit และบังคับ human approval สำหรับการเขียนที่มีผลกระทบ แนวทางนี้ยังไม่ยืนยันว่าติดตั้งแล้ว
 
+#### ตัวอย่าง .NET: agent user identity
+
+ตัวอย่างที่ได้รับจากผู้ใช้; ยังไม่ได้ทดสอบกับ SDK/package version ใด:
+
+```csharp
+var options = new AuthorizationHeaderProviderOptions()
+    .WithAgentUserIdentity("<agent-identity-client-id>", Guid.Parse("<agent-user-object-id>"));
+```
+
+แทน placeholders ด้วย client ID และ user object ID ที่ถูกต้องตาม identity setup; ค่า `agent-user-object-id` ต้อง parse เป็น GUID ได้ ตรวจสอบ API และ authentication flow กับเอกสารของ SDK รุ่นที่ใช้งานก่อนนำไป production
+
 ## ค่า configuration ที่ระบุไว้
 
 **App Settings / Environment Variables** (ตัวอย่างค่าที่ระบุและชื่อ config; เติมค่าที่ขึ้นกับ environment ตอนตั้งค่า):
