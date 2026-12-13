@@ -103,7 +103,12 @@ export function createPaymentStatusService({ orders, webhookEvents, clock = () =
           if (!order.orderId) {
             throw new Error(`Stripe event ${event.type} is missing a mapped order`);
           }
-          await orders.upsert(order);
+          order.lastEventCreated = event.created;
+          if (typeof orders.upsertIfNewer === "function") {
+            await orders.upsertIfNewer(order);
+          } else {
+            await orders.upsert(order);
+          }
         }
 
         await webhookEvents.upsert({

@@ -32,6 +32,7 @@ export function getZohoConfig(env = process.env) {
       subscriptionStatus: env.ZOHO_ORDER_SUBSCRIPTION_STATUS_FIELD || "Subscription_Status",
       amount: env.ZOHO_ORDER_AMOUNT_FIELD || "Amount_Total",
       currency: env.ZOHO_ORDER_CURRENCY_FIELD || "Currency",
+      lastEventCreated: env.ZOHO_ORDER_LAST_EVENT_CREATED_FIELD || "Last_Stripe_Event_Created",
     },
     eventFields: {
       key: env.ZOHO_EVENT_KEY_FIELD || "Stripe_Event_ID",

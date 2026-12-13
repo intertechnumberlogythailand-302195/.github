@@ -18,6 +18,7 @@ It does not collect card data, move funds outside Stripe, or provide a productio
 3. Configure `STRIPE_PRICE_AI_PREMIUM_MONTHLY` with a recurring Price ID and `STRIPE_PRICE_ONE_TIME` with a one-time Price ID.
 4. Create the Zoho CRM custom modules and fields listed below. Set each module/field API name in `.env`; display labels are not necessarily API names.
 5. Grant the Zoho OAuth identity access only to these modules and required fields. Choose the correct Zoho accounts/API domains for the organization's data center.
+5. Set `CHECKOUT_API_TOKEN` to a high-entropy secret and require callers to send `Authorization: Bearer <token>`.
 6. Install dependencies and run the test suite:
 
    ```sh
@@ -47,7 +48,7 @@ Create two custom modules and mark their key fields as unique:
 
 | Module purpose | Unique field | Other fields used |
 | --- | --- | --- |
-| Orders | `ZOHO_ORDER_KEY_FIELD` | Checkout session ID, subscription ID, customer ID, product key, checkout mode, payment status, subscription status, amount total, currency |
+| Orders | `ZOHO_ORDER_KEY_FIELD` | Checkout session ID, subscription ID, customer ID, product key, checkout mode, payment status, subscription status, amount total, currency, latest Stripe event timestamp |
 | Webhook event ledger | `ZOHO_EVENT_KEY_FIELD` | Event type, processing status, received time, processed time |
 
 Use the configured API names, not assumed display names. If a custom module has additional mandatory fields, add an explicit mapping before using it. The app stores event IDs and processing state, not full webhook payloads.
@@ -62,7 +63,7 @@ Zoho CRM is the only persistence layer in this starter. Event records and order 
 - Keep Stripe's webhook signing secret distinct from API credentials and rotate it using the provider's process.
 - Monitor failed webhook deliveries and CRM errors; make reconciliation and replay procedures part of operations.
 - Review privacy, data retention, tax, consumer-protection, and subscription-cancellation obligations before production.
-- Add authentication/rate limiting to the checkout-creation endpoint before exposing it publicly.
+- The checkout-creation endpoint requires `CHECKOUT_API_TOKEN` and applies an in-memory 30-request-per-minute rate limit. For multiple app instances or distributed deployments, use a shared authentication and rate-limiting service.
 - Verify Zoho API version, data-center domains, OAuth scopes, module API names, and unique-field behavior against the target organization.
 
 This starter is a reference implementation, not a certification of compliance or production readiness.

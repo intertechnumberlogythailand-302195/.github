@@ -112,3 +112,60 @@ test("uses a configured one-time product in payment mode", async () => {
   assert.equal(params.mode, "payment");
   assert.equal(params.line_items[0].price, "price_one_time");
 });
+
+test("requires a bearer token for Checkout creation when configured", async () => {
+  let calls = 0;
+  const app = createApp({
+    stripe: { webhooks: { constructEvent: () => ({}) } },
+    webhookSecret: "whsec_test",
+    checkoutApiToken: "checkout-secret",
+    checkoutService: {
+      createSession: async () => {
+        calls += 1;
+        return { id: "cs_test", url: "https://checkout.stripe.test/session" };
+      },
+    },
+    paymentStatusService: { process: async () => ({ processed: true }) },
+  });
+
+  const unauthorized = await request(app)
+    .post("/api/checkout/sessions")
+    .send({ productKey: "one_time" });
+  const authorized = await request(app)
+    .post("/api/checkout/sessions")
+    .set("Authorization", "Bearer checkout-secret")
+    .send({ productKey: "one_time" });
+
+  assert.equal(unauthorized.status, 401);
+  assert.equal(authorized.status, 201);
+  assert.equal(calls, 1);
+});
+
+test("rate limits repeated authorized Checkout creation", async () => {
+  const app = createApp({
+    stripe: { webhooks: { constructEvent: () => ({}) } },
+    webhookSecret: "whsec_test",
+    checkoutApiToken: "checkout-secret",
+    checkoutRateLimit: { limit: 1, windowMs: 60_000 },
+    checkoutService: {
+      createSession: async () => ({
+        id: "cs_test",
+        url: "https://checkout.stripe.test/session",
+      }),
+    },
+    paymentStatusService: { process: async () => ({ processed: true }) },
+  });
+
+  const first = await request(app)
+    .post("/api/checkout/sessions")
+    .set("Authorization", "Bearer checkout-secret")
+    .send({ productKey: "one_time" });
+  const second = await request(app)
+    .post("/api/checkout/sessions")
+    .set("Authorization", "Bearer checkout-secret")
+    .send({ productKey: "one_time" });
+
+  assert.equal(first.status, 201);
+  assert.equal(second.status, 429);
+  assert.ok(second.headers["retry-after"]);
+});

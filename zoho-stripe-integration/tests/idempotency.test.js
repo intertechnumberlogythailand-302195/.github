@@ -75,3 +75,45 @@ test("allows a failed event to be retried", async () => {
   assert.equal(orderCalls, 2);
   assert.equal(eventRecords.get(event.id).status, "processed");
 });
+
+test("does not overwrite a newer order state with an older webhook", async () => {
+  const eventRecords = new Map();
+  let latestCreated = 0;
+  let latestStatus;
+  let upsertCalls = 0;
+  const orders = {
+    findByStripeSubscriptionId: async () => "ord_sequence",
+    upsertIfNewer: async (order) => {
+      if (order.lastEventCreated > latestCreated) {
+        latestCreated = order.lastEventCreated;
+        latestStatus = order.paymentStatus ?? order.subscriptionStatus;
+        upsertCalls += 1;
+      }
+    },
+  };
+  const service = createPaymentStatusService({
+    orders,
+    webhookEvents: {
+      findByEventId: async (id) => eventRecords.get(id) ?? null,
+      upsert: async (event) => {
+        eventRecords.set(event.eventId, { status: event.status });
+      },
+    },
+  });
+
+  await service.process({
+    id: "evt_newer",
+    type: "invoice.paid",
+    created: 1_797_120_200,
+    data: { object: { subscription: "sub_1", amount_paid: 1000, currency: "usd" } },
+  });
+  await service.process({
+    id: "evt_older",
+    type: "invoice.payment_failed",
+    created: 1_797_120_100,
+    data: { object: { subscription: "sub_1", amount_due: 1000, currency: "usd" } },
+  });
+
+  assert.equal(upsertCalls, 1);
+  assert.equal(latestStatus, "paid");
+});

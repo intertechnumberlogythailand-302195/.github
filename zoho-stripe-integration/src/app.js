@@ -1,5 +1,6 @@
 import "dotenv/config";
 import express from "express";
+import { timingSafeEqual } from "node:crypto";
 import Stripe from "stripe";
 import { pathToFileURL } from "node:url";
 import { createOrdersRepository } from "./repositories/orders.js";
@@ -11,7 +12,51 @@ import { createStripeCheckoutService } from "./services/stripe-checkout.js";
 import { ZohoCrmClient } from "./services/zoho-crm.js";
 import { getZohoConfig } from "./config/zoho.js";
 
-export function createApp({ stripe, webhookSecret, checkoutService, paymentStatusService }) {
+function createCheckoutProtection({ apiToken, rateLimit }) {
+  if (!apiToken) {
+    return null;
+  }
+
+  const attempts = new Map();
+  const limit = rateLimit?.limit ?? 30;
+  const windowMs = rateLimit?.windowMs ?? 60_000;
+
+  return (req, res, next) => {
+    const header = req.get("Authorization");
+    const supplied = header?.startsWith("Bearer ") ? header.slice("Bearer ".length) : "";
+    const suppliedBuffer = Buffer.from(supplied);
+    const tokenBuffer = Buffer.from(apiToken);
+    if (
+      suppliedBuffer.length !== tokenBuffer.length ||
+      !timingSafeEqual(suppliedBuffer, tokenBuffer)
+    ) {
+      return res.status(401).json({ error: "Unauthorized" });
+    }
+
+    const now = Date.now();
+    const key = req.ip || "unknown";
+    const current = attempts.get(key);
+    const active = current && now - current.startedAt < windowMs
+      ? current
+      : { startedAt: now, count: 0 };
+    active.count += 1;
+    attempts.set(key, active);
+    if (active.count > limit) {
+      res.set("Retry-After", String(Math.ceil(windowMs / 1000)));
+      return res.status(429).json({ error: "Too many Checkout requests" });
+    }
+    return next();
+  };
+}
+
+export function createApp({
+  stripe,
+  webhookSecret,
+  checkoutService,
+  paymentStatusService,
+  checkoutApiToken,
+  checkoutRateLimit,
+}) {
   if (!stripe || !webhookSecret || !checkoutService || !paymentStatusService) {
     throw new Error("App dependencies are required");
   }
@@ -25,6 +70,13 @@ export function createApp({ stripe, webhookSecret, checkoutService, paymentStatu
     createWebhookRouter({ stripe, webhookSecret, paymentStatusService }),
   );
   app.use(express.json({ limit: "32kb" }));
+  const checkoutProtection = createCheckoutProtection({
+    apiToken: checkoutApiToken,
+    rateLimit: checkoutRateLimit,
+  });
+  if (checkoutProtection) {
+    app.use("/api/checkout", checkoutProtection);
+  }
   app.use("/api/checkout", createCheckoutRouter(checkoutService));
 
   app.use((_req, res) => res.status(404).json({ error: "Not found" }));
@@ -42,7 +94,12 @@ export function createApp({ stripe, webhookSecret, checkoutService, paymentStatu
 }
 
 export function createConfiguredApp(env = process.env) {
-  const required = ["STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET", "APP_BASE_URL"];
+  const required = [
+    "STRIPE_SECRET_KEY",
+    "STRIPE_WEBHOOK_SECRET",
+    "APP_BASE_URL",
+    "CHECKOUT_API_TOKEN",
+  ];
   const missing = required.filter((key) => !env[key]);
   if (missing.length) {
     throw new Error(`Missing configuration: ${missing.join(", ")}`);
@@ -67,6 +124,7 @@ export function createConfiguredApp(env = process.env) {
     webhookSecret: env.STRIPE_WEBHOOK_SECRET,
     checkoutService,
     paymentStatusService,
+    checkoutApiToken: env.CHECKOUT_API_TOKEN,
   });
 }
 
