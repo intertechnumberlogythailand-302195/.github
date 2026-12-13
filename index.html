@@ -62,6 +62,8 @@
     .subsection + .subsection { margin-top: 2.5rem; border-top: 1px solid var(--line); }
     .tint { border: 0; border-radius: var(--radius); background: var(--blue); }
     .notice { padding: 1rem 1.2rem; border-left: 4px solid var(--green); border-radius: .35rem; background: #edf4e9; color: #33433a; }
+    .fcd-notice { margin-top: 1rem; }
+    .fcd-reminder { margin-top: 1rem; }
     .steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .8rem; counter-reset: step; }
     .steps .card { position: relative; padding-top: 3.2rem; }
     .steps .card::before { position: absolute; top: 1rem; left: 1.4rem; color: var(--green); font-size: .82rem; font-weight: 850; counter-increment: step; content: "ขั้นตอน " counter(step); }
@@ -100,6 +102,7 @@
         <a href="#stripe-billing">Stripe Billing</a>
         <a href="#project-steps">เริ่มโครงการ</a>
         <a href="#contact">ติดต่อ</a>
+        <a href="#fcd">บัญชี FCD</a>
         <a href="#glossary">คำศัพท์</a>
       </nav>
     </div>
@@ -290,6 +293,30 @@
           <p class="lede">เตรียมรายละเอียดของ workflow ปัจจุบัน ระบบที่เกี่ยวข้อง และผลลัพธ์ที่ต้องการ เพื่อช่วยประเมินแนวทางเริ่มต้น</p>
           <p><strong>ก่อนเผยแพร่:</strong> เพิ่มอีเมล แบบฟอร์ม หรือช่องทางติดต่อจริงของทีมในส่วนนี้</p>
         </div>
+      </div>
+    </section>
+
+    <section id="fcd">
+      <div class="wrap">
+        <p class="eyebrow">ความรู้ทั่วไป</p>
+        <h2>บัญชีเงินฝากสกุลเงินต่างประเทศ (FCD)</h2>
+        <p class="section-intro">บัญชี FCD ช่วยให้ผู้ฝากถือเงินในสกุลเงินต่างประเทศได้โดยตรง เงื่อนไขการเปิดบัญชี การฝาก ถอน โอน ค่าธรรมเนียม และอัตราดอกเบี้ยแตกต่างกันไปตามธนาคารและประเภทบัญชี</p>
+        <div class="grid">
+          <article class="card">
+            <h3>เหมาะกับใคร</h3>
+            <p>อาจเหมาะกับผู้ที่ได้รับรายได้หรือมีค่าใช้จ่ายเป็นสกุลเงินต่างประเทศ และต้องการเก็บเงินสกุลนั้นไว้ใช้ภายหลัง โดยควรพิจารณาความจำเป็นและเงื่อนไขบัญชีของตนเอง</p>
+          </article>
+          <article class="card">
+            <h3>สิ่งที่ควรตรวจสอบ</h3>
+            <ul>
+              <li>บัญชีรองรับสกุลเงินและประเภทธุรกรรมที่ต้องการหรือไม่</li>
+              <li>ค่าธรรมเนียม อัตราแลกเปลี่ยน ดอกเบี้ย และเงื่อนไขการถอนเป็นอย่างไร</li>
+              <li>การโอนระหว่างประเทศอาจมีค่าธรรมเนียมจากธนาคารตัวกลาง และใช้เวลาดำเนินการ</li>
+            </ul>
+          </article>
+        </div>
+        <p class="notice fcd-notice">การถือเงินตราต่างประเทศมีความเสี่ยงจากความผันผวนของอัตราแลกเปลี่ยน มูลค่าเมื่อแปลงกลับเป็นสกุลเงินอื่นอาจเพิ่มขึ้นหรือลดลง ควรตรวจสอบข้อมูลและเงื่อนไขล่าสุดกับธนาคารโดยตรง ข้อมูลนี้เป็นความรู้ทั่วไป ไม่ใช่คำแนะนำทางการเงิน</p>
+        <p class="section-intro fcd-reminder">เก็บเลขบัญชีและข้อมูลการเงินเป็นความลับ และส่งให้เฉพาะผู้ที่จำเป็นต้องใช้ในการทำธุรกรรมเท่านั้น</p>
       </div>
     </section>
 
