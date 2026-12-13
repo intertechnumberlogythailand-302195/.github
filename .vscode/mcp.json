@@ -3,6 +3,10 @@
     "hf-mcp-server": {
       "type": "http",
       "url": "https://huggingface.co/mcp?login"
+    },
+    "vt-mcp-server": {
+      "type": "http",
+      "url": "https://ai.virustotal.com/mcp"
     }
   }
 }

@@ -5,7 +5,7 @@
 ## ไฟล์ที่มีใน PR
 
 - `index.html` — หน้าเว็บไซต์ภาษาไทย พร้อม Google Analytics 4 tag (`G-5JCTY3NQL1`); ตรวจข้อกำหนดความเป็นส่วนตัวและความยินยอมก่อนใช้งานจริง
-- `.vscode/mcp.json` — ตั้งค่า Hugging Face MCP แบบ HTTP ที่ `https://huggingface.co/mcp?login`; การเข้าสู่ระบบทำผ่าน flow ของบริการ
+- `.vscode/mcp.json` — ตั้งค่า Hugging Face MCP แบบ HTTP ที่ `https://huggingface.co/mcp?login` และ VirusTotal MCP ที่ `https://ai.virustotal.com/mcp`; จัดเก็บ API key/credential แยกออกนอก repository
 - `CERTIFICATE-REVIEW.md` — สรุปผลตรวจ X.509 certificate ที่ส่งมาและข้อจำกัดในการยืนยันตัวตน
 
 ## สถาปัตยกรรมที่เลือก
