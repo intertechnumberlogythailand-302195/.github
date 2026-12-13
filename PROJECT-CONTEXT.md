@@ -133,6 +133,7 @@ Accept: application/json
 4. **Azure deployment:** ใส่ค่า config จริงผ่าน environment/App Settings และ Key Vault ใน environment ที่ได้รับอนุญาต แล้วทดสอบ webhook แบบไม่ใช้ live payment ก่อน deploy
 5. **Azure MCP Registry:** ใช้ `https://registry.mcp.azure.com/v0/servers` เป็นแหล่งสำรวจรายการ server ไม่ใช่ endpoint MCP ที่จะเพิ่มลง `.vscode/mcp.json` โดยตรง; ตรวจข้อมูล catalog ไม่ได้เนื่องจาก DNS resolution ล้มเหลวในเซสชันนี้ เมื่อเข้าถึงได้จาก network ที่อนุญาตให้ตรวจ server metadata, transport, authentication และ license ก่อนเลือกเพิ่ม
 6. **Microsoft/สถานะ external service:** บันทึกลิงก์ `https://stride.microsoft.com/?srcref=officehome` เพื่อตรวจสอบภายหลังว่าเป็นส่วนของบริการ Microsoft ใด, ต้องยืนยันแหล่งที่มาผ่าน Microsoft official domains และไม่เปิดเผย token/session โดยไม่จำเป็น
+7. **Google developer profile:** `https://g.dev/intertechnumberlogythailand` — ผู้ใช้ระบุให้บันทึกเพื่อตรวจภายหลัง; ยังไม่ได้ยืนยันหน้า/เจ้าของบัญชี และลิงก์เพียงอย่างเดียวไม่ยืนยันความเกี่ยวข้องกับโครงการ
 
 ## เอกสารอ้างอิง
 
